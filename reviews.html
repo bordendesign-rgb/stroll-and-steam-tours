@@ -973,11 +973,17 @@
                 };
 
                 try {
+                    const params = new URLSearchParams();
+                    params.append('fullname', payload.fullname);
+                    params.append('rating', String(payload.rating));
+                    params.append('subject', payload.subject);
+                    params.append('message', payload.message);
+                    params.append('photoBase64', payload.photoBase64);
+
                     await fetch(SCRIPT_URL, {
                         method: 'POST',
                         mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(payload)
+                        body: params
                     });
 
                     const container = document.getElementById('dynamic-reviews-container');
