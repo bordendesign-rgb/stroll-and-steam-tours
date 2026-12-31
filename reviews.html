@@ -820,30 +820,49 @@
             });
         }
 
-        // File upload label preview
+        // File upload label preview & compression lock
         let compressedPhotoBase64 = '';
+        let photoCompressPromise = Promise.resolve();
         const avatarInput = document.getElementById('avatar');
         const fileLabel = document.getElementById('file-upload-label');
+        const reviewForm = document.getElementById('review-form');
+        const submitBtn = document.getElementById('review-submit-btn');
+        const statusMsg = document.getElementById('review-status-msg');
 
         if (avatarInput) {
             avatarInput.addEventListener('change', function () {
                 const file = this.files && this.files[0];
                 if (!file) {
                     compressedPhotoBase64 = '';
+                    photoCompressPromise = Promise.resolve();
                     fileLabel.textContent = 'Click or drag your photo here';
                     return;
                 }
 
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Preparing photo...';
+                }
+
                 fileLabel.innerHTML = `<i class="fa-solid fa-check" style="color: #28a745; display: inline; margin: 0 4px 0 0; font-size: 0.9rem;"></i> <strong>${escapeHtml(file.name)}</strong>`;
-                compressImage(file, 400, 0.7).then(dataUrl => {
-                    compressedPhotoBase64 = dataUrl;
-                }).catch(() => {
-                    compressedPhotoBase64 = '';
-                });
+
+                photoCompressPromise = compressImage(file, 900, 0.72)
+                    .then(dataUrl => {
+                        compressedPhotoBase64 = dataUrl;
+                    })
+                    .catch(() => {
+                        compressedPhotoBase64 = '';
+                    })
+                    .finally(() => {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Publish Review';
+                        }
+                    });
             });
         }
 
-        // Resize & compress uploaded photo so it stores cleanly in Google Sheets
+        // Resize & compress uploaded photo cleanly
         function compressImage(file, maxSize, quality) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -937,10 +956,6 @@
         }
 
         // Handle new review submission
-        const reviewForm = document.getElementById('review-form');
-        const submitBtn = document.getElementById('review-submit-btn');
-        const statusMsg = document.getElementById('review-status-msg');
-
         if (reviewForm) {
             reviewForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -948,6 +963,9 @@
                 submitBtn.textContent = 'Publishing...';
                 statusMsg.className = 'review-status-msg';
                 statusMsg.textContent = '';
+
+                // Ensure mobile photo compression finishes before sending
+                await photoCompressPromise;
 
                 const ratingInput = reviewForm.querySelector('input[name="rating"]:checked');
                 const payload = {
@@ -982,6 +1000,7 @@
                     statusMsg.textContent = 'Thank you! Your review has been published.';
                     reviewForm.reset();
                     compressedPhotoBase64 = '';
+                    photoCompressPromise = Promise.resolve();
                     fileLabel.textContent = 'Click or drag your photo here';
                 } catch (err) {
                     statusMsg.className = 'review-status-msg error';
