@@ -939,6 +939,36 @@
         msgEl.textContent = '';
     }
 
+    function postCalendarLockViaIframe(payload) {
+        const iframeName = 'calendar_lock_frame';
+        let iframe = document.getElementById(iframeName);
+        if (!iframe) {
+            iframe = document.createElement('iframe');
+            iframe.id = iframeName;
+            iframe.name = iframeName;
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+        }
+
+        const tempForm = document.createElement('form');
+        tempForm.method = 'POST';
+        tempForm.action = CALENDAR_SCRIPT_URL;
+        tempForm.target = iframeName;
+        tempForm.style.display = 'none';
+
+        Object.entries(payload).forEach(([key, value]) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = key;
+            input.value = value == null ? '' : String(value);
+            tempForm.appendChild(input);
+        });
+
+        document.body.appendChild(tempForm);
+        tempForm.submit();
+        setTimeout(() => tempForm.remove(), 2000);
+    }
+
     async function loadBookedDates() {
         try {
             const res = await fetch(CALENDAR_SCRIPT_URL);
@@ -1008,11 +1038,10 @@
         const arrivalInput = document.getElementById('arrival-details');
 
         if (tourSelect.value === 'general') {
-            // General Inquiry Mode
             tourFields.style.display = 'none';
-            form.action = ''; 
+            form.action = '';
             form.method = 'POST';
-            
+
             dateInput.required = false;
             arrivalInput.required = false;
             isDateBooked = false;
@@ -1021,21 +1050,18 @@
             submitBtn.disabled = false;
             submitBtn.className = 'btn-submit';
             submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Message / Inquiry';
-            
-            // Reset PayPal amount
+
             const paypalAmt = document.getElementById('paypal-amount');
             if (paypalAmt) paypalAmt.value = '0.00';
         } else {
-            // PayPal Tour Checkout Mode
             tourFields.style.display = 'block';
             form.action = 'https://www.paypal.com/cgi-bin/webscr';
             form.method = 'POST';
-            
+
             dateInput.required = true;
             arrivalInput.required = true;
 
             const selectedTour = pricingMatrix[tourSelect.value];
-            // Hide transport radio toggle for fixed-rate & private car tours
             if (transportGroup) {
                 transportGroup.style.display = (selectedTour.fixedRate || selectedTour.isPrivateGroup) ? 'none' : 'block';
             }
@@ -1093,7 +1119,7 @@
             }
         } else {
             adultRate = (selectedTour.fixedRate || transportVal === 'yes') ? selectedTour.baseWithTrans : selectedTour.baseNoTrans;
-            const kidRate = adultRate * 0.85; // 15% discount for kids
+            const kidRate = adultRate * 0.85;
             adultsTotal = adultsCount * adultRate;
             kidsTotal = kidsCount * kidRate;
             grandTotal = adultsTotal + kidsTotal;
@@ -1104,7 +1130,6 @@
             if (stopsRowEl) stopsRowEl.style.display = 'none';
         }
 
-        // Payment type calculations (30% Down Deposit vs Full Payment)
         let amountDueNow = grandTotal;
         let balanceDue = 0;
 
@@ -1113,7 +1138,6 @@
             balanceDue = grandTotal - amountDueNow;
         }
 
-        // UI Summary Box Updates
         const rateEl = document.getElementById('summary-rate');
         const adultsEl = document.getElementById('summary-adults-total');
         const kidsEl = document.getElementById('summary-kids-total');
@@ -1127,35 +1151,32 @@
         if (kidsEl) kidsEl.textContent = `$${kidsTotal.toFixed(2)}`;
         if (grandTotalEl) grandTotalEl.textContent = `$${grandTotal.toFixed(2)}`;
         if (dueNowEl) dueNowEl.textContent = `$${amountDueNow.toFixed(2)}`;
-        
+
         if (balanceDueEl && balanceContainer) {
             balanceDueEl.textContent = `$${balanceDue.toFixed(2)}`;
             balanceContainer.style.display = (paymentType === 'deposit') ? 'flex' : 'none';
         }
 
-        // PayPal Hidden Fields Updates
         const dateVal = document.getElementById('tour-date').value || 'TBD';
         const transText = selectedTour.isPrivateGroup
             ? (selectedPrivateStops ? `Stops: ${selectedPrivateStops}` : 'Private Car & Driver')
             : (selectedTour.fixedRate ? 'Standard Package' : ((transportVal === 'yes') ? 'With Transport' : 'No Transport'));
         const paymentLabel = (paymentType === 'deposit') ? '30% Deposit' : 'Full Payment';
-        
+
         const paypalAmount = document.getElementById('paypal-amount');
         const paypalItemName = document.getElementById('paypal-item-name');
-        
+
         if (paypalAmount) paypalAmount.value = amountDueNow.toFixed(2);
         if (paypalItemName) {
             paypalItemName.value = `${selectedTour.name} (${paymentLabel}, ${transText}) - Date: ${dateVal}`;
         }
 
-        // Dynamic Submit Button Text
         const submitBtn = document.getElementById('submit-btn');
         if (submitBtn) {
             submitBtn.innerHTML = `<i class="fa-brands fa-paypal"></i> Pay $${amountDueNow.toFixed(2)} USD (${paymentLabel}) & Reserve`;
         }
     }
 
-    // Initialize Event Listeners
     window.addEventListener('DOMContentLoaded', () => {
         const urlParams = new URLSearchParams(window.location.search);
         const tourParam = urlParams.get('tour');
@@ -1201,11 +1222,9 @@
             tourSelect.value = 'general';
         }
 
-        // Intercept form submission to handle both Netlify (general) and Calendar Lock + PayPal (tours) cleanly
         if (form) {
             form.addEventListener('submit', async (e) => {
                 if (tourSelect.value === 'general') {
-                    // General inquiry - posts cleanly to Netlify with zero PayPal baggage
                     form.action = '';
                     form.method = 'POST';
                     return;
@@ -1228,40 +1247,30 @@
 
                 const formData = new FormData(form);
                 const selectedTour = pricingMatrix[tourSelect.value];
-                const calendarParams = new URLSearchParams();
-                calendarParams.append('tour_date', dateVal);
-                calendarParams.append('tour_name', selectedTour ? selectedTour.name : tourSelect.value);
-                calendarParams.append('tour_selection', tourSelect.value);
-                calendarParams.append('fullname', formData.get('fullname') || '');
-                calendarParams.append('email', formData.get('email') || '');
-                calendarParams.append('phone', formData.get('phone') || '');
-                calendarParams.append('adults', formData.get('adults') || '1');
-                calendarParams.append('kids', formData.get('kids') || '0');
-                calendarParams.append('infants', formData.get('infants') || '0');
-                calendarParams.append('arrival_details', formData.get('arrival_details') || '');
-                calendarParams.append('message', formData.get('message') || '');
 
-                // Lock date on Google Calendar first
-                try {
-                    await fetch(CALENDAR_SCRIPT_URL, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        keepalive: true,
-                        body: calendarParams
-                    });
-                    bookedDatesCache.add(dateVal);
-                } catch (calErr) {
-                    console.error('Calendar lock error:', calErr);
-                }
+                postCalendarLockViaIframe({
+                    tour_date: dateVal,
+                    tour_name: selectedTour ? selectedTour.name : tourSelect.value,
+                    tour_selection: tourSelect.value,
+                    fullname: formData.get('fullname') || '',
+                    email: formData.get('email') || '',
+                    phone: formData.get('phone') || '',
+                    adults: formData.get('adults') || '1',
+                    kids: formData.get('kids') || '0',
+                    infants: formData.get('infants') || '0',
+                    arrival_details: formData.get('arrival_details') || '',
+                    message: formData.get('message') || ''
+                });
 
-                // Capture lead in Netlify
+                bookedDatesCache.add(dateVal);
+
                 fetch('/', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams(formData).toString()
+                    body: new URLSearchParams(formData).toString(),
+                    keepalive: true
                 }).catch(err => console.error('Netlify capture error:', err));
 
-                // Dynamically create and append PayPal required fields so they never touch Netlify's build-time parser
                 form.action = 'https://www.paypal.com/cgi-bin/webscr';
                 form.method = 'POST';
 
@@ -1285,11 +1294,12 @@
                     input.value = value;
                 }
 
-                HTMLFormElement.prototype.submit.call(form);
+                setTimeout(() => {
+                    HTMLFormElement.prototype.submit.call(form);
+                }, 700);
             });
         }
 
-        // Attach listeners to form elements
         tourSelect.addEventListener('change', updateFormMode);
         document.getElementById('adults').addEventListener('change', calculateTotal);
         document.getElementById('kids').addEventListener('change', calculateTotal);
@@ -1297,7 +1307,7 @@
             calculateTotal();
             checkSelectedDate(dateInput.value);
         });
-        
+
         document.querySelectorAll('input[name="transport_option"]').forEach(radio => {
             radio.addEventListener('change', calculateTotal);
         });
@@ -1306,7 +1316,6 @@
             radio.addEventListener('change', calculateTotal);
         });
 
-        // Run initial mode check and preload booked dates
         updateFormMode();
         loadBookedDates();
     });
