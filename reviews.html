@@ -820,6 +820,7 @@
         }
 
         let compressedPhotoBase64 = '';
+        let photoCompressPromise = Promise.resolve();
         const avatarInput = document.getElementById('avatar');
         const fileLabel = document.getElementById('file-upload-label');
         const reviewForm = document.getElementById('review-form');
@@ -869,18 +870,30 @@
                 const file = this.files && this.files[0];
                 if (!file) {
                     compressedPhotoBase64 = '';
+                    photoCompressPromise = Promise.resolve();
                     fileLabel.textContent = 'Click or drag your photo here';
                     return;
                 }
 
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Preparing photo...';
+                }
+
                 fileLabel.innerHTML = `<i class="fa-solid fa-check" style="color: #28a745; display: inline; margin: 0 4px 0 0; font-size: 0.9rem;"></i> <strong>${escapeHtml(file.name)}</strong>`;
 
-                compressImage(file, 600, 0.65)
+                photoCompressPromise = compressImage(file, 600, 0.65)
                     .then(dataUrl => {
                         compressedPhotoBase64 = dataUrl;
                     })
                     .catch(() => {
                         compressedPhotoBase64 = '';
+                    })
+                    .finally(() => {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Publish Review';
+                        }
                     });
             });
         }
@@ -902,7 +915,7 @@
             article.className = hasPhoto ? 'review-card' : 'review-card no-photo';
 
             const photoHtml = hasPhoto
-                ? `<div class="reviewer-avatar-wrap"><img src="${escapeHtml(review.photoUrl)}" alt="${escapeHtml(review.name)}" class="reviewer-avatar"></div>`
+                ? `<div class="reviewer-avatar-wrap"><img src="${escapeHtml(review.photoUrl)}" alt="${escapeHtml(review.name)}" class="reviewer-avatar" referrerpolicy="no-referrer"></div>`
                 : '';
 
             const subjectHtml = review.subject
@@ -948,6 +961,8 @@
                     statusMsg.textContent = '';
                 }
 
+                await photoCompressPromise;
+
                 const ratingInput = reviewForm.querySelector('input[name="rating"]:checked');
                 const payload = {
                     fullname: document.getElementById('fullname').value.trim(),
@@ -982,6 +997,7 @@
                     }
                     reviewForm.reset();
                     compressedPhotoBase64 = '';
+                    photoCompressPromise = Promise.resolve();
                     if (fileLabel) fileLabel.textContent = 'Click or drag your photo here';
                 } catch (err) {
                     if (statusMsg) {
