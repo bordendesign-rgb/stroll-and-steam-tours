@@ -882,7 +882,7 @@
 
                 fileLabel.innerHTML = `<i class="fa-solid fa-check" style="color: #28a745; display: inline; margin: 0 4px 0 0; font-size: 0.9rem;"></i> <strong>${escapeHtml(file.name)}</strong>`;
 
-                photoCompressPromise = compressImage(file, 600, 0.65)
+                photoCompressPromise = compressImage(file, 480, 0.6)
                     .then(dataUrl => {
                         compressedPhotoBase64 = dataUrl;
                     })
