@@ -44,7 +44,6 @@
             --primary-dark: #041c20;
             --accent: #e09f3e;        /* Tropical Sun Gold */
             --accent-blue: #0077b6;   /* Water Blue */
-            --accent-coral: #ff6b6b;  /* Heart rating active color */
             --text-dark: #212529;
             --text-light: #59656f;
             --bg-light: #f4f9f9;
@@ -284,19 +283,19 @@
             min-height: 120px;
         }
 
-        /* Heart Rating Picker Styling */
-        .heart-rating-group {
+        /* Star Rating Picker Styling */
+        .star-rating-group {
             display: flex;
             flex-direction: row-reverse;
             justify-content: flex-end;
             gap: 8px;
         }
 
-        .heart-rating-group input {
+        .star-rating-group input {
             display: none;
         }
 
-        .heart-rating-group label {
+        .star-rating-group label {
             font-size: 1.8rem;
             color: #cbd5e1;
             cursor: pointer;
@@ -304,10 +303,10 @@
             margin: 0;
         }
 
-        .heart-rating-group label:hover,
-        .heart-rating-group label:hover ~ label,
-        .heart-rating-group input:checked ~ label {
-            color: var(--accent-coral);
+        .star-rating-group label:hover,
+        .star-rating-group label:hover ~ label,
+        .star-rating-group input:checked ~ label {
+            color: var(--accent);
             transform: scale(1.1);
         }
 
@@ -367,6 +366,29 @@
             color: var(--primary-dark);
         }
 
+        .btn-submit:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .review-status-msg {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+
+        .review-status-msg.success {
+            display: block;
+            color: #198754;
+        }
+
+        .review-status-msg.error {
+            display: block;
+            color: #dc3545;
+        }
+
         /* --- Reviews Feed Styling --- */
         .reviews-feed {
             display: flex;
@@ -380,10 +402,14 @@
             padding: 30px;
             box-shadow: 0 5px 15px rgba(0,0,0,0.05);
             display: grid;
-            grid-template-columns: 85px 1fr;
+            grid-template-columns: 150px 1fr;
             gap: 25px;
             border: 1px solid #eaeaea;
             transition: var(--transition);
+        }
+
+        .review-card.no-photo {
+            grid-template-columns: 1fr;
         }
 
         .review-card:hover {
@@ -399,15 +425,15 @@
         }
 
         .reviewer-avatar-wrap {
-            width: 85px;
-            height: 85px;
+            width: 150px;
+            height: 150px;
             margin: 0 auto;
         }
 
         .reviewer-avatar {
-            width: 85px;
-            height: 85px;
-            border-radius: 50%;
+            width: 150px;
+            height: 150px;
+            border-radius: 12px;
             object-fit: cover;
             border: 3px solid var(--accent);
         }
@@ -429,16 +455,16 @@
             margin-bottom: 10px;
         }
 
-        .review-hearts {
-            color: var(--accent-coral);
-            font-size: 0.9rem;
+        .review-stars {
+            color: var(--accent);
+            font-size: 1rem;
             margin-bottom: 12px;
             display: flex;
             gap: 3px;
         }
 
         @media (max-width: 600px) {
-            .review-hearts {
+            .review-stars {
                 justify-content: center;
             }
         }
@@ -614,16 +640,12 @@
         <!-- Main Reviews Grid Layout -->
         <div class="reviews-main-container">
 
-            <!-- Left Column: Netlify Review Form with Heart Ratings -->
+            <!-- Left Column: Automated Google Apps Script Review Form -->
             <section class="review-form-card">
                 <h2>Leave Your Review</h2>
                 <p class="form-sub">We loved showing you Roatán! Share your experience with future travelers.</p>
                 
-                <!-- Form configured for Netlify submission with file upload support -->
-                <form name="client-reviews" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data">
-                    <input type="hidden" name="form-name" value="client-reviews">
-                    <p style="display:none;"><label>Don't fill this out if you're human: <input name="bot-field" /></label></p>
-
+                <form id="review-form">
                     <div class="form-group">
                         <label for="fullname">Your Full Name</label>
                         <input type="text" id="fullname" name="fullname" class="form-control" placeholder="e.g., Sarah Jenkins" required>
@@ -631,12 +653,12 @@
 
                     <div class="form-group">
                         <label>Your Rating</label>
-                        <div class="heart-rating-group">
-                            <input type="radio" id="star5" name="rating" value="5"><label for="star5" title="5 hearts"><i class="fa-solid fa-heart"></i></label>
-                            <input type="radio" id="star4" name="rating" value="4"><label for="star4" title="4 hearts"><i class="fa-solid fa-heart"></i></label>
-                            <input type="radio" id="star3" name="rating" value="3"><label for="star3" title="3 hearts"><i class="fa-solid fa-heart"></i></label>
-                            <input type="radio" id="star2" name="rating" value="2"><label for="star2" title="2 hearts"><i class="fa-solid fa-heart"></i></label>
-                            <input type="radio" id="star1" name="rating" value="1" required><label for="star1" title="1 heart"><i class="fa-solid fa-heart"></i></label>
+                        <div class="star-rating-group">
+                            <input type="radio" id="star5" name="rating" value="5"><label for="star5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star4" name="rating" value="4"><label for="star4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star3" name="rating" value="3"><label for="star3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star2" name="rating" value="2"><label for="star2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star1" name="rating" value="1" required><label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
                         </div>
                     </div>
 
@@ -661,24 +683,16 @@
                         <textarea id="message" name="message" class="form-control" placeholder="Tell us about the mangrove tunnels, snorkeling, or captain service..." required></textarea>
                     </div>
 
-                    <button type="submit" class="btn-submit">Publish Review</button>
+                    <button type="submit" id="review-submit-btn" class="btn-submit">Publish Review</button>
+                    <p id="review-status-msg" class="review-status-msg"></p>
                 </form>
             </section>
 
-            <script>
-                // Instant file name preview script for the review form
-                document.getElementById('avatar').addEventListener('change', function(e) {
-                    const fileNameSpan = document.getElementById('file-upload-label');
-                    if (this.files && this.files.length > 0) {
-                        fileNameSpan.innerHTML = `<i class="fa-solid fa-check" style="color: #28a745;"></i> Selected: <strong>${this.files[0].name}</strong>`;
-                    } else {
-                        fileNameSpan.textContent = 'Click or drag your photo here';
-                    }
-                });
-            </script>
+            <!-- Right Column: Automated Live Reviews Feed + Placeholder Reviews -->
+            <div class="reviews-feed" id="reviews-feed">
 
-            <!-- Right Column: 2 Placeholder Reviews with Faces -->
-            <div class="reviews-feed">
+                <!-- Live Reviews from Google Sheet load right above these -->
+                <div id="dynamic-reviews-container" style="display: flex; flex-direction: column; gap: 25px;"></div>
 
                 <!-- Fake Review 1 -->
                 <article class="review-card">
@@ -688,12 +702,12 @@
                     <div class="review-content-area">
                         <h3>Jessica Miller</h3>
                         <span class="review-tour-tag">East End Snorkeling & Mangrove Adventure</span>
-                        <div class="review-hearts">
-                            <i class="fa-solid fa-heart"></i>
-                            <i class="fa-solid fa-heart"></i>
-                            <i class="fa-solid fa-heart"></i>
-                            <i class="fa-solid fa-heart"></i>
-                            <i class="fa-solid fa-heart"></i>
+                        <div class="review-stars">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
                         </div>
                         <p class="review-text">"Absolute highlight of our cruise stop in Roatan! Cruising through the twisting mangrove water tunnels in Jonesville was like stepping into another world, and the snorkeling over the barrier reef was breathtaking. Our guides made us feel like family!"</p>
                     </div>
@@ -707,12 +721,12 @@
                     <div class="review-content-area">
                         <h3>Marcus Vance</h3>
                         <span class="review-tour-tag">Pigeon Cay Shark Encounter Adventure</span>
-                        <div class="review-hearts">
-                            <i class="fa-solid fa-heart"></i>
-                            <i class="fa-solid fa-heart"></i>
-                            <i class="fa-solid fa-heart"></i>
-                            <i class="fa-solid fa-heart"></i>
-                            <i class="fa-solid fa-heart"></i>
+                        <div class="review-stars">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
                         </div>
                         <p class="review-text">"If you want a true off-the-beaten-path island excursion, this is it! Barbareta Island and Jade Beach are pristine, and the Pigeon Cay shark encounter was the thrill of a lifetime. Incredible local food and top-tier hospitality. Will definitely book again!"</p>
                     </div>
@@ -744,17 +758,16 @@
                     </ul>
                 </div>
                 <div class="footer-col">
-    <h4>Contact & Team</h4>
-    <div class="contact-info-list">
-        <p><i class="fa-solid fa-user-tie"></i> <strong>Admin:</strong> Jerick Allam Gough</p>
-        <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431718304" target="_blank">+504 3171-8304</a></p>
-        
-        <p><i class="fa-solid fa-user-tie"></i> <strong>Capt.:</strong> Yusef Allam Gough</p>
-        <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431907292" target="_blank">+504 3190-7292</a></p>
-        
-        <p><i class="fa-solid fa-envelope"></i> info@strollandsteamtours.com</p>
-    </div>
-</div>
+                    <h4>Contact & Team</h4>
+                    <div class="contact-info-list">
+                        <p><i class="fa-solid fa-user-tie"></i> <strong>Admin:</strong> Jerick Allam Gough</p>
+                        <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431718304" target="_blank">+504 3171-8304</a></p>
+                        
+                        <p><i class="fa-solid fa-user-tie"></i> <strong>Capt.:</strong> Yusef Allam Gough</p>
+                        <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431907292" target="_blank">+504 3190-7292</a></p>
+                        
+                        <p><i class="fa-solid fa-envelope"></i> info@strollandsteamtours.com</p>
+                    </div>
                     <div class="social-links">
                         <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
                         <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
@@ -763,13 +776,16 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Stroll & Steam Tours. All rights reserved. Powered by Borden Design.</p>
+                <p>© 2026 Stroll & Steam Tours. All rights reserved. Powered by Borden Design.</p>
             </div>
         </div>
     </footer>
 
     <!-- JavaScript -->
     <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxBxXVfASO-YKp5a2RG6qPkqMknl5WqhgXGgPDmHFGqWRJdgMQ2ZHcnDh7ZoQfBbhV5_A/exec';
+
+        // Mobile Nav Toggle
         const mobileToggle = document.getElementById('mobileMenuToggle');
         const mainNav = document.getElementById('mainNav');
 
@@ -778,6 +794,181 @@
                 mainNav.classList.toggle('active');
             });
         }
+
+        // File upload label preview
+        let compressedPhotoBase64 = '';
+        const avatarInput = document.getElementById('avatar');
+        const fileLabel = document.getElementById('file-upload-label');
+
+        if (avatarInput) {
+            avatarInput.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (!file) {
+                    compressedPhotoBase64 = '';
+                    fileLabel.textContent = 'Click or drag your photo here';
+                    return;
+                }
+
+                fileLabel.innerHTML = `<i class="fa-solid fa-check" style="color: #28a745;"></i> Selected: <strong>${file.name}</strong>`;
+                compressImage(file, 400, 0.7).then(dataUrl => {
+                    compressedPhotoBase64 = dataUrl;
+                }).catch(() => {
+                    compressedPhotoBase64 = '';
+                });
+            });
+        }
+
+        // Resize & compress uploaded photo so it stores cleanly in Google Sheets
+        function compressImage(file, maxSize, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > height && width > maxSize) {
+                            height = Math.round((height * maxSize) / width);
+                            width = maxSize;
+                        } else if (height > maxSize) {
+                            width = Math.round((width * maxSize) / height);
+                            height = maxSize;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        function renderStars(count) {
+            const rating = Math.max(1, Math.min(5, Number(count) || 5));
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                html += i <= rating
+                    ? '<i class="fa-solid fa-star"></i>'
+                    : '<i class="fa-regular fa-star"></i>';
+            }
+            return html;
+        }
+
+        function createReviewCard(review) {
+            const article = document.createElement('article');
+            const hasPhoto = review.photoUrl && review.photoUrl.trim() !== '';
+            article.className = hasPhoto ? 'review-card' : 'review-card no-photo';
+
+            const photoHtml = hasPhoto
+                ? `<div class="reviewer-avatar-wrap"><img src="${escapeHtml(review.photoUrl)}" alt="${escapeHtml(review.name)}" class="reviewer-avatar"></div>`
+                : '';
+
+            const subjectHtml = review.subject
+                ? `<span class="review-tour-tag">${escapeHtml(review.subject)}</span>`
+                : '';
+
+            article.innerHTML = `
+                ${photoHtml}
+                <div class="review-content-area">
+                    <h3>${escapeHtml(review.name)}</h3>
+                    ${subjectHtml}
+                    <div class="review-stars">${renderStars(review.rating)}</div>
+                    <p class="review-text">"${escapeHtml(review.message)}"</p>
+                </div>
+            `;
+            return article;
+        }
+
+        // Load live reviews from Google Sheet on page load
+        function loadReviews() {
+            const container = document.getElementById('dynamic-reviews-container');
+            if (!container) return;
+
+            fetch(SCRIPT_URL)
+                .then(res => res.json())
+                .then(reviews => {
+                    container.innerHTML = '';
+                    if (Array.isArray(reviews)) {
+                        reviews.forEach(review => {
+                            container.appendChild(createReviewCard(review));
+                        });
+                    }
+                })
+                .catch(err => console.error('Could not load reviews:', err));
+        }
+
+        // Handle new review submission
+        const reviewForm = document.getElementById('review-form');
+        const submitBtn = document.getElementById('review-submit-btn');
+        const statusMsg = document.getElementById('review-status-msg');
+
+        if (reviewForm) {
+            reviewForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Publishing...';
+                statusMsg.className = 'review-status-msg';
+                statusMsg.textContent = '';
+
+                const ratingInput = reviewForm.querySelector('input[name="rating"]:checked');
+                const payload = {
+                    fullname: document.getElementById('fullname').value.trim(),
+                    rating: ratingInput ? Number(ratingInput.value) : 5,
+                    subject: document.getElementById('subject').value.trim(),
+                    message: document.getElementById('message').value.trim(),
+                    photoBase64: compressedPhotoBase64
+                };
+
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    // Show the newly submitted review immediately at the top
+                    const container = document.getElementById('dynamic-reviews-container');
+                    if (container) {
+                        container.prepend(createReviewCard({
+                            name: payload.fullname,
+                            rating: payload.rating,
+                            subject: payload.subject,
+                            message: payload.message,
+                            photoUrl: payload.photoBase64
+                        }));
+                    }
+
+                    statusMsg.className = 'review-status-msg success';
+                    statusMsg.textContent = 'Thank you! Your review has been published.';
+                    reviewForm.reset();
+                    compressedPhotoBase64 = '';
+                    fileLabel.textContent = 'Click or drag your photo here';
+                } catch (err) {
+                    statusMsg.className = 'review-status-msg error';
+                    statusMsg.textContent = 'Something went wrong. Please try again.';
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Publish Review';
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', loadReviews);
     </script>
 </body>
 </html>

@@ -397,25 +397,73 @@
             margin-bottom: 15px;
         }
 
+        /* --- Selectable Tour Stops --- */
+.tour-addons {
+    background: var(--bg-light);
+    padding: 12px 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tour-addons strong {
+    font-size: 0.85rem;
+    color: var(--text-dark);
+    margin-bottom: 2px;
+}
+
+.tour-addons strong span {
+    font-weight: 400;
+    font-size: 0.78rem;
+    opacity: 0.8;
+}
+
+.addon-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+.addon-option input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
         .tour-details-drawer.open {
-            max-height: 400px;
+            max-height: 1200px;
             padding: 15px;
             transition: max-height 0.4s ease-in;
         }
 
         .tour-steps {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
 
-        .tour-steps li {
-            font-size: 0.85rem;
-            color: var(--text-dark);
-            margin-bottom: 6px;
-            display: flex;
-            gap: 8px;
-        }
+.tour-steps li {
+    font-size: 0.85rem;
+    color: var(--text-dark);
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.45;
+}
+
+.tour-steps li:last-child {
+    margin-bottom: 0;
+}
+
+.tour-steps li strong {
+    font-weight: 700;
+}
 
         .btn-read-more {
             background: none;
@@ -632,10 +680,10 @@
         <!-- Read More Expandable Details -->
         <div class="tour-details-drawer" id="tourDetails1">
             <ul class="tour-steps">
-                <li><strong>01. Departure:</strong> Coxen Hole Cruise Port pick up & scenic drive.</li>
-                <li><strong>02. Boat Launch:</strong> Oakridge & Jonesville mangrove tunnels boat ride.</li>
-                <li><strong>03. Island Flavors:</strong> On the Rocks Restaurant seaside meal & snacks.</li>
-                <li><strong>04. Garifuna Culture:</strong> Punta Gorda heritage tour & return to port.</li>
+                <li><strong>01. Departure:</strong><span>Pick Up Point / Cruise Port pick up & scenic drive.</span></li>
+                <li><strong>02. Boat Launch:</strong><span>Stroll & Steam Tours Private Boat Dock.</span></li>
+                <li><strong>03. Island Flavors:</strong><span>Seaside Restaurants.</span></li>
+                <li><strong>04. Garifuna Culture:</strong><span>Punta Gorda heritage tour & return to port.</span></li>
             </ul>
         </div>
         
@@ -675,11 +723,12 @@
         <!-- Read More Expandable Details -->
         <div class="tour-details-drawer" id="tourDetails2">
             <ul class="tour-steps">
-                <li><strong>01. Departure:</strong> Coxen Hole Cruise Port pick up.</li>
-                <li><strong>02. Mangrove Cruise:</strong> Oakridge & Jonesville twisting water tunnels.</li>
-                <li><strong>03. Reef Snorkel:</strong> 45-minute guided snorkel above vibrant coral reefs.</li>
-                <li><strong>04. Island Flavors:</strong> Seaside meal at On the Rocks Restaurant.</li>
-                <li><strong>05. Garifuna Culture:</strong> Punta Gorda village tour & return.</li>
+                <li><strong>01. Departure:</strong> Pick Up Point / Cruise Port pick up.</li>
+                <li><strong>02. Boat Launch:</strong> Stroll & Steam Tours Private Boat Dock.</li>
+                <li><strong>03. Mangrove Cruise:</strong> Oakridge & Jonesville twisting water tunnels.</li>
+                <li><strong>04. Reef Snorkel:</strong> 45-minute guided snorkel above vibrant coral reefs.</li>
+                <li><strong>05. Island Flavors:</strong> Seaside meal at On the Rocks Restaurant.</li>
+                <li><strong>06. Garifuna Culture:</strong> Punta Gorda village tour & return.</li>
             </ul>
         </div>
         
@@ -721,14 +770,14 @@
         <!-- Read More Expandable Details -->
         <div class="tour-details-drawer" id="tourDetails3">
             <ul class="tour-steps">
-                <li><strong>01. Cruise Port:</strong> Coxen Hole pick up.</li>
-                <li><strong>02. Boat Launch:</strong> Boarding at Oakridge docks.</li>
+                <li><strong>01. Departure:</strong> Pick Up Point / Cruise Port pick up.</li>
+                <li><strong>02. Boat Launch:</strong> Stroll & Steam Tours Private Boat Dock</li>
                 <li><strong>03. Coastal Passage:</strong> Cruise past historic Port Royal.</li>
                 <li><strong>04. Mangrove Tunnels:</strong> Jonesville lush water channels.</li>
                 <li><strong>05. Beach Stop:</strong> Jade Beach on Barbareta Island.</li>
                 <li><strong>06. Shark Encounter:</strong> Thrilling experiences at Pigeon Cay.</li>
                 <li><strong>07. Meal Stop:</strong> Saint Helene Island or Oakridge dining.</li>
-                <li><strong>08. Culture & Return:</strong> Punta Gorda drive and port return.</li>
+                <li><strong>08. Culture & Return:</strong> Punta Gorda drive and meeting point return.</li>
             </ul>
         </div>
         
@@ -736,6 +785,268 @@
                         <a href="contact.html?tour=Pigeon%20Cay%20Shark%20Encounter%20Adventure&price=150" class="btn btn-primary">Book This Tour</a>
                     </div>
                 </div>
+
+                <!-- Tour 4: Stroll & Steam Beach Express -->
+<div class="tour-card">
+    <div class="tour-img-wrap">
+        <img src="westend-1.jpg" alt="Stroll & Steam Beach Express">
+        <div class="tour-price-tag">$40 / person</div>
+    </div>
+    <div class="tour-content">
+        <h3>Stroll & Steam Beach Express</h3>
+        <div class="tour-meta">
+            <span><i class="fa-regular fa-clock"></i> 2–4 Hours</span>
+            <span><i class="fa-solid fa-users"></i> All Ages</span>
+        </div>
+        <p>Unwind on Roatán's shoreline with a private driver, round-trip beach transportation, a reserved chair and umbrella, and a classic photo stop at the Coxen Hole Roatán sign.</p>
+        
+        <!-- Whats Included -->
+        <div class="tour-included">
+            <strong>Included:</strong>
+            <ul>
+                <li><i class="fa-solid fa-check"></i> Private driver</li>
+                <li><i class="fa-solid fa-check"></i> Round-trip beach transportation</li>
+                <li><i class="fa-solid fa-check"></i> Beach chair & umbrella</li>
+                <li><i class="fa-solid fa-check"></i> Photo stop at the Roatán sign (Coxen Hole)</li>
+            </ul>
+        </div>
+
+        <!-- Read More Expandable Details -->
+        <div class="tour-details-drawer" id="tourDetails4">
+            <ul class="tour-steps">
+                <li><strong>01. Pick Up:</strong><span>Please be ready 10 minutes before your scheduled pickup time to meet your private driver.</span></li>
+                <li><strong>02. Photo Stop:</strong><span>Snap a souvenir photo at the Roatán sign in Coxen Hole.</span></li>
+                <li><strong>03. Beach Time:</strong><span>Relax with your included beach chair and umbrella. Restrooms and changing areas are available on-site.</span></li>
+                <li><strong>04. What to Bring:</strong><span>Bring a towel and dry clothes to change into for the ride back.</span></li>
+            </ul>
+        </div>
+        
+        <button class="btn-read-more" onclick="toggleTourDetails('tourDetails4', this)">Read More <i class="fa-solid fa-chevron-down"></i></button>
+        <a href="contact.html?tour=Stroll%20%26%20Steam%20Beach%20Express&price=40" class="btn btn-primary">Book This Tour</a>
+    </div>
+</div>
+
+<!-- Tour 5: Stroll & Steam West End Island Tour -->
+<div class="tour-card">
+    <div class="tour-img-wrap">
+        <img src="westend-2.jpg" alt="Stroll & Steam West End Island Tour">
+        <div class="tour-price-tag">$45 / person</div>
+    </div>
+    <div class="tour-content">
+        <h3>Stroll & Steam West End Island Tour</h3>
+        <div class="tour-meta">
+            <span><i class="fa-regular fa-clock"></i> 2–3 Hours</span>
+            <span><i class="fa-solid fa-users"></i> All Ages</span>
+        </div>
+        <p>See the best of Roatán's West End on a relaxed sightseeing bus tour—drive through the lively Coxen Hole Marketplace up to El Mirador for panoramic views and souvenir shopping, then visit the Chocolate Factory and Rum Factory before heading back to your pick up point or cruise port.</p>
+        
+        <!-- Whats Included -->
+        <div class="tour-included">
+            <strong>Included:</strong>
+            <ul>
+                <li><i class="fa-solid fa-check"></i> Round-trip bus transportation</li>
+                <li><i class="fa-solid fa-check"></i> Coxen Hole Marketplace drive-through</li>
+                <li><i class="fa-solid fa-check"></i> El Mirador viewpoint & shopping stop</li>
+                <li><i class="fa-solid fa-check"></i> Chocolate Factory & Rum Factory visits</li>
+            </ul>
+        </div>
+
+        <!-- Read More Expandable Details -->
+        <div class="tour-details-drawer" id="tourDetails5">
+            <ul class="tour-steps">
+                <li><strong>01. Coxen Hole & El Mirador:</strong><span>Drive through the bustling Coxen Hole Marketplace up to El Mirador for scenic photos and souvenir shopping.</span></li>
+                <li><strong>02. Chocolate Factory (West End):</strong><span>Stop in West End to sample and explore locally crafted island chocolate.</span></li>
+                <li><strong>03. Rum Factory:</strong><span>Visit the Roatán Rum Factory for a taste of local island flavors.</span></li>
+                <li><strong>04. Return:</strong><span>Comfortable ride back to your Pick Up Point / Cruise Port.</span></li>
+            </ul>
+        </div>
+        
+        <button class="btn-read-more" onclick="toggleTourDetails('tourDetails5', this)">Read More <i class="fa-solid fa-chevron-down"></i></button>
+        <a href="contact.html?tour=Stroll%20%26%20Steam%20West%20End%20Island%20Tour&price=45" class="btn btn-primary">Book This Tour</a>
+    </div>
+</div>
+
+<!-- Tour 6: Stroll & Steam East End Island Tour -->
+<div class="tour-card">
+    <div class="tour-img-wrap">
+        <img src="bradys-cay-1.jpg" alt="Stroll & Steam East End Island Tour">
+        <div class="tour-price-tag">$75 / person</div>
+    </div>
+    <div class="tour-content">
+        <h3>Stroll & Steam East End Island Tour</h3>
+        <div class="tour-meta">
+            <span><i class="fa-regular fa-clock"></i> ~4 Hours</span>
+            <span><i class="fa-solid fa-users"></i> All Ages</span>
+        </div>
+        <p>Experience a full slice of Roatán on this 4-hour East End island tour—sample local treats at the Chocolate Factory, take in panoramic views at Parrot Tree, meet sloths and monkeys at the animal park, and unwind with a beach stop at Brady's Cay.</p>
+        
+        <!-- Whats Included -->
+        <div class="tour-included">
+            <strong>Included:</strong>
+            <ul>
+                <li><i class="fa-solid fa-check"></i> Chocolate Factory visit</li>
+                <li><i class="fa-solid fa-check"></i> Parrot Tree scenic viewpoint photo stop</li>
+                <li><i class="fa-solid fa-check"></i> Sloth & monkey animal park encounter</li>
+                <li><i class="fa-solid fa-check"></i> Beach stop at Brady's Cay</li>
+            </ul>
+        </div>
+
+        <!-- Read More Expandable Details -->
+        <div class="tour-details-drawer" id="tourDetails6">
+            <ul class="tour-steps">
+                <li><strong>01. Chocolate Factory:</strong><span>Start the tour with a stop to explore and sample locally crafted island chocolate.</span></li>
+                <li><strong>02. Parrot Tree Viewpoint:</strong><span>Pause for panoramic coastal views and great photos overlooking Parrot Tree.</span></li>
+                <li><strong>03. Sloth & Monkey Park:</strong><span>Get up close with friendly sloths and monkeys at a local animal sanctuary.</span></li>
+                <li><strong>04. Brady's Cay Beach Stop:</strong><span>Wrap up your day relaxing on the sand and swimming in the clear water at Brady's Cay before heading back.</span></li>
+            </ul>
+        </div>
+        
+        <button class="btn-read-more" onclick="toggleTourDetails('tourDetails6', this)">Read More <i class="fa-solid fa-chevron-down"></i></button>
+        <a href="contact.html?tour=Stroll%20%26%20Steam%20East%20End%20Island%20Tour&price=75" class="btn btn-primary">Book This Tour</a>
+    </div>
+</div>
+
+<!-- Tour 7: Private Stroll & Steam Tours -->
+<div class="tour-card">
+    <div class="tour-img-wrap">
+        <img src="roatan-sign-1.jpg" alt="Private Stroll & Steam Tours">
+        <div class="tour-price-tag">$120 – $240 / group</div>
+    </div>
+    <div class="tour-content">
+        <h3>Private Stroll & Steam Tours</h3>
+        <div class="tour-meta">
+            <span><i class="fa-regular fa-clock"></i> 4–6 Hours Max</span>
+            <span><i class="fa-solid fa-users"></i> Private Group</span>
+        </div>
+        <p>Ideal for families and close friends who want to explore Roatán at their own pace. Enjoy a private car and dedicated driver for 4–6 hours while you build your own itinerary—select one or more stops below and pay any entrance fees directly on-site.</p>
+        
+        <!-- Whats Included -->
+        <div class="tour-included">
+            <strong>Included:</strong>
+            <ul>
+                <li><i class="fa-solid fa-check"></i> Private car & dedicated driver</li>
+                <li><i class="fa-solid fa-check"></i> 1–2 Guests: $120 | 3–4 Guests: $240</li>
+                <li><i class="fa-solid fa-check"></i> 4+ Guests: Contact for bundle pricing</li>
+            </ul>
+        </div>
+
+        <!-- Selectable Add-On Stops -->
+        <div class="tour-addons">
+            <strong>Pick Your Stops <span>(extra fee paid directly at stop):</span></strong>
+            <label class="addon-option">
+                <input type="checkbox" name="privateAddon" value="Beach Pass">
+                <span>Beach Pass</span>
+            </label>
+            <label class="addon-option">
+                <input type="checkbox" name="privateAddon" value="Monkeys & Sloths">
+                <span>Monkeys & Sloths</span>
+            </label>
+            <label class="addon-option">
+                <input type="checkbox" name="privateAddon" value="Zipline">
+                <span>Zipline</span>
+            </label>
+            <label class="addon-option">
+                <input type="checkbox" name="privateAddon" value="Island Tour">
+                <span>Island Tour</span>
+            </label>
+        </div>
+
+        <!-- Read More Expandable Details -->
+        <div class="tour-details-drawer" id="tourDetails7">
+            <ul class="tour-steps">
+                <li><strong>01. Private Rates:</strong><span>1–2 guests: $120 | 3–4 guests: $240 | For groups of 4 or more, contact us for special bundle pricing.</span></li>
+                <li><strong>02. Direct Payment Note:</strong><span>Activity entrance fees are paid directly at each stop you select—your base rate covers your private car and driver only.</span></li>
+                <li><strong>03. Flexible Timing:</strong><span>4 to 6 hours maximum so your group can enjoy each stop comfortably without feeling rushed.</span></li>
+            </ul>
+        </div>
+        
+        <button class="btn-read-more" onclick="toggleTourDetails('tourDetails7', this)">Read More <i class="fa-solid fa-chevron-down"></i></button>
+        <a href="contact.html?tour=Private%20Stroll%20%26%20Steam%20Tours&price=120" class="btn btn-primary" onclick="bookPrivateTour(event, this)">Book This Tour</a>
+    </div>
+</div>
+
+<!-- Tour 8: Mangrove Express Full House (Signature Group Deal) -->
+<div class="tour-card">
+    <div class="tour-img-wrap">
+        <img src="jv-mangroves-1.jpg" alt="Mangrove Express Full House Signature Group Deal">
+        <div class="tour-price-tag">$80 – $120 / person</div>
+    </div>
+    <div class="tour-content">
+        <h3>Mangrove Express Full House – Signature Group Deal</h3>
+        <div class="tour-meta">
+            <span><i class="fa-regular fa-clock"></i> 4–6 Hours</span>
+            <span><i class="fa-solid fa-users"></i> Group Deal</span>
+        </div>
+        <p>The all-in-one East End adventure—cruise past Punta Gorda with a private driver and tour guide, then hop aboard with your captain for a mangrove tunnel boat ride, snorkeling with gear included, snacks, and a seaside restaurant lunch with a drink.</p>
+        
+        <!-- Whats Included -->
+        <div class="tour-included">
+            <strong>Included:</strong>
+            <ul>
+                <li><i class="fa-solid fa-check"></i> Driver, tour guide & boat captain</li>
+                <li><i class="fa-solid fa-check"></i> East side island tour passing through Punta Gorda</li>
+                <li><i class="fa-solid fa-check"></i> Boat ride & mangrove tunnel</li>
+                <li><i class="fa-solid fa-check"></i> Snorkel stop & snorkel gear</li>
+                <li><i class="fa-solid fa-check"></i> Ice box with limited water & snacks</li>
+                <li><i class="fa-solid fa-check"></i> 1 plate of food + 1 soda or water at seaside restaurant</li>
+            </ul>
+        </div>
+
+        <!-- Read More Expandable Details -->
+        <div class="tour-details-drawer" id="tourDetails8">
+            <ul class="tour-steps">
+                <li><strong>01. East Side Drive:</strong><span>Scenic ride with your driver and tour guide passing through historic Punta Gorda.</span></li>
+                <li><strong>02. Boat & Mangroves:</strong><span>Meet your captain for a boat ride through the lush mangrove tunnels.</span></li>
+                <li><strong>03. Snorkel Stop:</strong><span>Jump in and explore the reef with snorkel gear provided. An ice box with limited water and snacks is on board.</span></li>
+                <li><strong>04. Seaside Lunch:</strong><span>Enjoy 1 menu plate of food and 1 soda or water at a seaside restaurant stop before heading back.</span></li>
+            </ul>
+        </div>
+        
+        <button class="btn-read-more" onclick="toggleTourDetails('tourDetails8', this)">Read More <i class="fa-solid fa-chevron-down"></i></button>
+        <a href="contact.html?tour=Mangrove%20Express%20Full%20House%20Signature%20Group%20Deal&price=80" class="btn btn-primary">Book This Tour</a>
+    </div>
+</div>
+
+<!-- Tour 9: Stroll & Steam Nurse Shark Encounter -->
+<div class="tour-card">
+    <div class="tour-img-wrap">
+        <img src="nurse-sharks-3.jpeg" alt="Stroll & Steam Nurse Shark Encounter">
+        <div class="tour-price-tag">$115 – $165 / person</div>
+    </div>
+    <div class="tour-content">
+        <h3>Stroll & Steam Nurse Shark Encounter</h3>
+        <div class="tour-meta">
+            <span><i class="fa-solid fa-users"></i> Min. 8 People</span>
+            <span><i class="fa-solid fa-water"></i> All-In-One Tour</span>
+        </div>
+        <p>Take your group on an unforgettable East End adventure—get up close with nurse sharks, glide through the mangrove tunnels, snorkel the reef, and wrap up with a local restaurant meal and drink. Requires a minimum of 8 guests.</p>
+        
+        <!-- Whats Included -->
+        <div class="tour-included">
+            <strong>Included:</strong>
+            <ul>
+                <li><i class="fa-solid fa-check"></i> Nurse shark encounter</li>
+                <li><i class="fa-solid fa-check"></i> Mangrove tunnels boat ride</li>
+                <li><i class="fa-solid fa-check"></i> Snorkel stop</li>
+                <li><i class="fa-solid fa-check"></i> Ice box with limited snacks & drinks</li>
+                <li><i class="fa-solid fa-check"></i> Local restaurant stop: 1 plate of food & 1 drink</li>
+            </ul>
+        </div>
+
+        <!-- Read More Expandable Details -->
+        <div class="tour-details-drawer" id="tourDetails9">
+            <ul class="tour-steps">
+                <li><strong>01. Group Requirement:</strong><span>Minimum of 8 people required to book this package.</span></li>
+                <li><strong>02. Rates:</strong><span>$115 – $165 per person.</span></li>
+                <li><strong>03. On the Water:</strong><span>Enjoy a nurse shark encounter, mangrove tunnel cruise, and snorkel stop with an ice box of limited snacks and drinks on board.</span></li>
+                <li><strong>04. Local Meal:</strong><span>Sit down at a local restaurant for 1 plate of food and 1 drink before returning.</span></li>
+            </ul>
+        </div>
+        
+        <button class="btn-read-more" onclick="toggleTourDetails('tourDetails9', this)">Read More <i class="fa-solid fa-chevron-down"></i></button>
+        <a href="contact.html?tour=Stroll%20%26%20Steam%20Nurse%20Shark%20Encounter&price=115" class="btn btn-primary">Book This Tour</a>
+    </div>
+</div>
 
             </div> <!-- ✅ THIS CLOSES THE .tours-grid CONTAINER -->
 
@@ -821,6 +1132,18 @@
                 button.innerHTML = 'Read More <i class="fa-solid fa-chevron-down"></i>';
             }
         }
+
+        function bookPrivateTour(event, link) {
+    event.preventDefault();
+    const checked = Array.from(document.querySelectorAll('input[name="privateAddon"]:checked'))
+        .map(cb => cb.value);
+    
+    let url = link.getAttribute('href');
+    if (checked.length > 0) {
+        url += '&stops=' + encodeURIComponent(checked.join(', '));
+    }
+    window.location.href = url;
+}
     </script>
 </body>
 </html>

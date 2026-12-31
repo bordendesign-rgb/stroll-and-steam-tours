@@ -168,68 +168,70 @@
         }
 
         /* --- Checkout & Summary Box Styling --- */
-.transport-options {
-    display: flex;
-    gap: 20px;
-    padding: 10px 0;
-}
+        .transport-options,
+        .payment-type-options {
+            display: flex;
+            gap: 20px;
+            padding: 10px 0;
+            flex-wrap: wrap;
+        }
 
-.radio-inline {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    color: var(--primary-dark);
-}
+        .radio-inline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--primary-dark);
+        }
 
-.price-summary-box {
-    background: #eef7f8;
-    border: 1px solid rgba(10, 58, 64, 0.15);
-    border-radius: 6px;
-    padding: 20px;
-    margin: 25px 0;
-}
+        .price-summary-box {
+            background: #eef7f8;
+            border: 1px solid rgba(10, 58, 64, 0.15);
+            border-radius: 6px;
+            padding: 20px;
+            margin: 25px 0;
+        }
 
-.price-summary-box h4 {
-    font-size: 1.1rem;
-    margin-bottom: 12px;
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
+        .price-summary-box h4 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-.summary-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.92rem;
-    margin-bottom: 6px;
-    color: var(--text-dark);
-}
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.92rem;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+        }
 
-.summary-row.grand-total {
-    border-top: 1px dashed rgba(10, 58, 64, 0.25);
-    padding-top: 10px;
-    margin-top: 10px;
-    font-size: 1.15rem;
-    color: var(--primary-dark);
-}
+        .summary-row.grand-total {
+            border-top: 1px dashed rgba(10, 58, 64, 0.25);
+            padding-top: 10px;
+            margin-top: 10px;
+            font-size: 1.15rem;
+            color: var(--primary-dark);
+        }
 
-.btn-paypal {
-    background-color: #0070ba;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-}
+        .btn-paypal {
+            background-color: #0070ba;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
 
-.btn-paypal:hover {
-    background-color: #005ea6;
-    color: #ffffff;
-}
+        .btn-paypal:hover {
+            background-color: #005ea6;
+            color: #ffffff;
+        }
 
         /* --- Contact & Booking Section Layout --- */
         .contact-section {
@@ -659,137 +661,145 @@
                     </div>
 
                     <!-- Combined Inquiry & PayPal Checkout Form -->
-<form id="booking-form" method="POST" data-netlify="true" name="contact-booking">
-    <!-- PayPal Hidden Config Fields -->
-    <input type="hidden" name="item_name" id="paypal-item-name" value="Stroll & Steam Tour Booking">
-    <input type="hidden" name="amount" id="paypal-amount" value="0.00">
-    <input type="hidden" name="form-name" value="contact-booking">
+                    <form id="booking-form" method="POST" data-netlify="true" name="contact-booking">
+                        <!-- PayPal Hidden Config Fields -->
+                        <input type="hidden" name="item_name" id="paypal-item-name" value="Stroll & Steam Tour Booking">
+                        <input type="hidden" name="amount" id="paypal-amount" value="0.00">
+                        <input type="hidden" name="form-name" value="contact-booking">
+                        <input type="hidden" name="selected_stops" id="selected-stops-hidden" value="">
 
-    <div class="form-group">
-        <label for="fullname">Full Name</label>
-        <input type="text" id="fullname" name="fullname" class="form-control" placeholder="e.g., David Miller" required>
-    </div>
+                        <div class="form-group">
+                            <label for="fullname">Full Name</label>
+                            <input type="text" id="fullname" name="fullname" class="form-control" placeholder="e.g., David Miller" required>
+                        </div>
 
-    <div class="form-row">
-        <div class="form-group">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" class="form-control" placeholder="david@example.com" required>
-        </div>
-        <div class="form-group">
-            <label for="phone">Phone Number / WhatsApp</label>
-            <input type="tel" id="phone" name="phone" class="form-control" placeholder="+1 (555) 019-2834" required>
-        </div>
-    </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" name="email" class="form-control" placeholder="david@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number / WhatsApp</label>
+                                <input type="tel" id="phone" name="phone" class="form-control" placeholder="+1 (555) 019-2834" required>
+                            </div>
+                        </div>
 
-    <div class="form-group">
-        <label for="tour-selection">Select Tour Package or Inquiry</label>
-        <select id="tour-selection" name="tour_selection" class="form-control" required>
-            <option value="general">General Inquiry (Question Only)</option>
-            <option value="1">Authentic East End & Mangrove Express ($45 - $95)</option>
-            <option value="2">East End Snorkeling & Mangrove Adventure ($75 - $125)</option>
-            <option value="3">Old Port Royal Tour / Nurse Shark Encounter ($100 - $150)</option>
-        </select>
-    </div>
+                        <div class="form-group">
+                            <label for="tour-selection">Select Tour Package or Inquiry</label>
+                            <select id="tour-selection" name="tour_selection" class="form-control" required>
+                                <option value="general">General Inquiry (Question Only)</option>
+                                <option value="1">Authentic East End & Mangrove Express ($45 - $95)</option>
+                                <option value="2">East End Snorkeling & Mangrove Adventure ($75 - $125)</option>
+                                <option value="3">Old Port Royal Tour / Nurse Shark Encounter ($100 - $150)</option>
+                                <option value="4">Stroll & Steam Beach Express ($40 / person)</option>
+                                <option value="5">Stroll & Steam West End Island Tour ($45 / person)</option>
+                                <option value="6">Stroll & Steam East End Island Tour ($75 / person)</option>
+                                <option value="7">Private Stroll & Steam Tours ($120 - $240 / group)</option>
+                                <option value="8">Mangrove Express Full House – Signature Group Deal ($80 - $120 / person)</option>
+                                <option value="9">Stroll & Steam Nurse Shark Encounter ($115 - $165 / person, Min. 8)</option>
+                            </select>
+                        </div>
 
-    <!-- Dynamic Tour Booking Fields (Hidden for General Inquiry) -->
-    <div id="tour-specific-fields" style="display: none;">
-        <div class="form-group">
-            <label>Need Round-Trip Cruise Port / Hotel Transportation?</label>
-            <div class="transport-options">
-                <label class="radio-inline">
-                    <input type="radio" name="transport_option" value="yes" checked> Yes (Full Package)
-                </label>
-                <label class="radio-inline">
-                    <input type="radio" name="transport_option" value="no"> No (Excursion Only)
-                </label>
-            </div>
-        </div>
+                        <!-- Dynamic Tour Booking Fields (Hidden for General Inquiry) -->
+                        <div id="tour-specific-fields" style="display: none;">
+                            <div class="form-group" id="transport-group">
+                                <label>Need Round-Trip Cruise Port / Hotel Transportation?</label>
+                                <div class="transport-options">
+                                    <label class="radio-inline">
+                                        <input type="radio" name="transport_option" value="yes" checked> Yes (Full Package)
+                                    </label>
+                                    <label class="radio-inline">
+                                        <input type="radio" name="transport_option" value="no"> No (Excursion Only)
+                                    </label>
+                                </div>
+                            </div>
 
-        <div class="form-row">
-            <div class="form-group">
-                <label for="adults">Adults (Ages 13+)</label>
-                <select id="adults" name="adults" class="form-control">
-                    <option value="1" selected>1 Adult</option>
-                    <option value="2">2 Adults</option>
-                    <option value="3">3 Adults</option>
-                    <option value="4">4 Adults</option>
-                    <option value="5">5 Adults</option>
-                    <option value="6">6 Adults</option>
-                    <option value="7">7 Adults</option>
-                    <option value="8">8 Adults</option>
-                    <option value="9">9 Adults</option>
-                    <option value="10">10 Adults</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="kids">Kids (Ages 5-12 - 15% OFF)</label>
-                <select id="kids" name="kids" class="form-control">
-                    <option value="0" selected>0 Kids</option>
-                    <option value="1">1 Child</option>
-                    <option value="2">2 Children</option>
-                    <option value="3">3 Children</option>
-                    <option value="4">4 Children</option>
-                    <option value="5">5 Children</option>
-                </select>
-            </div>
-        </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="adults">Adults (Ages 13+)</label>
+                                    <select id="adults" name="adults" class="form-control">
+                                        <option value="1" selected>1 Adult</option>
+                                        <option value="2">2 Adults</option>
+                                        <option value="3">3 Adults</option>
+                                        <option value="4">4 Adults</option>
+                                        <option value="5">5 Adults</option>
+                                        <option value="6">6 Adults</option>
+                                        <option value="7">7 Adults</option>
+                                        <option value="8">8 Adults</option>
+                                        <option value="9">9 Adults</option>
+                                        <option value="10">10 Adults</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="kids">Kids (Ages 5-12 - 15% OFF)</label>
+                                    <select id="kids" name="kids" class="form-control">
+                                        <option value="0" selected>0 Kids</option>
+                                        <option value="1">1 Child</option>
+                                        <option value="2">2 Children</option>
+                                        <option value="3">3 Children</option>
+                                        <option value="4">4 Children</option>
+                                        <option value="5">5 Children</option>
+                                    </select>
+                                </div>
+                            </div>
 
-        <div class="form-row">
-            <div class="form-group">
-                <label for="infants">Toddlers / Infants (Under 5 - Free)</label>
-                <select id="infants" name="infants" class="form-control">
-                    <option value="0" selected>0 Infants</option>
-                    <option value="1">1 Infant</option>
-                    <option value="2">2 Infants</option>
-                    <option value="3">3 Infants</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="tour-date">Tour / Arrival Date</label>
-                <input type="date" id="tour-date" name="tour_date" class="form-control">
-            </div>
-        </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="infants">Toddlers / Infants (Under 5 - Free)</label>
+                                    <select id="infants" name="infants" class="form-control">
+                                        <option value="0" selected>0 Infants</option>
+                                        <option value="1">1 Infant</option>
+                                        <option value="2">2 Infants</option>
+                                        <option value="3">3 Infants</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tour-date">Tour / Arrival Date</label>
+                                    <input type="date" id="tour-date" name="tour_date" class="form-control">
+                                </div>
+                            </div>
 
-        <div class="form-group">
-            <label for="arrival-details">Arrival Ship, Flight, or Hotel</label>
-            <input type="text" id="arrival-details" name="arrival_details" class="form-control" placeholder="e.g., Carnival Vista or Mahogany Bay Port">
-        </div>
+                            <div class="form-group">
+                                <label for="arrival-details">Arrival Ship, Flight, or Hotel</label>
+                                <input type="text" id="arrival-details" name="arrival_details" class="form-control" placeholder="e.g., Carnival Vista or Mahogany Bay Port">
+                            </div>
 
-        <!-- Payment Options (30% Down Deposit vs Full Payment) -->
-        <div class="form-group">
-            <label>Choose Payment Type at Checkout</label>
-            <div class="payment-type-options">
-                <label class="radio-inline">
-                    <input type="radio" name="payment_type" value="deposit" checked> 30% Down Payment (Reserve Spot)
-                </label>
-                <label class="radio-inline">
-                    <input type="radio" name="payment_type" value="full"> Pay Full Amount Now
-                </label>
-            </div>
-        </div>
+                            <!-- Payment Options (30% Down Deposit vs Full Payment) -->
+                            <div class="form-group">
+                                <label>Choose Payment Type at Checkout</label>
+                                <div class="payment-type-options">
+                                    <label class="radio-inline">
+                                        <input type="radio" name="payment_type" value="deposit" checked> 30% Down Payment (Reserve Spot)
+                                    </label>
+                                    <label class="radio-inline">
+                                        <input type="radio" name="payment_type" value="full"> Pay Full Amount Now
+                                    </label>
+                                </div>
+                            </div>
 
-        <!-- Live Price Summary Box -->
-        <div class="price-summary-box" id="price-summary-box">
-            <h4><i class="fa-solid fa-receipt"></i> Booking Total Summary</h4>
-            <div class="summary-row"><span>Tour Base Rate (per adult):</span> <strong id="summary-rate">$0.00</strong></div>
-            <div class="summary-row"><span>Adults Total:</span> <strong id="summary-adults-total">$0.00</strong></div>
-            <div class="summary-row"><span>Kids (15% Off Total):</span> <strong id="summary-kids-total">$0.00</strong></div>
-            <div class="summary-row grand-total"><span>Total Booking Cost:</span> <strong id="summary-grand-total">$0.00</strong></div>
-            <hr style="margin: 10px 0; border: none; border-top: 1px dashed rgba(10,58,64,0.2);">
-            <div class="summary-row deposit-row" style="color: var(--primary); font-weight: 700;"><span>Amount Due Now:</span> <strong id="summary-due-now">$0.00</strong></div>
-            <div class="summary-row balance-row" id="summary-balance-container" style="font-size: 0.9rem; color: var(--text-light);"><span>Balance Due on Tour Day:</span> <strong id="summary-balance-due">$0.00</strong></div>
-        </div>
-    </div>
+                            <!-- Live Price Summary Box -->
+                            <div class="price-summary-box" id="price-summary-box">
+                                <h4><i class="fa-solid fa-receipt"></i> Booking Total Summary</h4>
+                                <div class="summary-row" id="summary-stops-row" style="display: none;"><span>Selected Private Stops:</span> <strong id="summary-stops-text"></strong></div>
+                                <div class="summary-row"><span id="summary-rate-label">Tour Base Rate (per adult):</span> <strong id="summary-rate">$0.00</strong></div>
+                                <div class="summary-row" id="summary-adults-row"><span>Adults Total:</span> <strong id="summary-adults-total">$0.00</strong></div>
+                                <div class="summary-row" id="summary-kids-row"><span>Kids (15% Off Total):</span> <strong id="summary-kids-total">$0.00</strong></div>
+                                <div class="summary-row grand-total"><span>Total Booking Cost:</span> <strong id="summary-grand-total">$0.00</strong></div>
+                                <hr style="margin: 10px 0; border: none; border-top: 1px dashed rgba(10,58,64,0.2);">
+                                <div class="summary-row deposit-row" style="color: var(--primary); font-weight: 700;"><span>Amount Due Now:</span> <strong id="summary-due-now">$0.00</strong></div>
+                                <div class="summary-row balance-row" id="summary-balance-container" style="font-size: 0.9rem; color: var(--text-light);"><span>Balance Due on Tour Day:</span> <strong id="summary-balance-due">$0.00</strong></div>
+                            </div>
+                        </div>
 
-    <div class="form-group">
-        <label for="message">Message or Special Requests</label>
-        <textarea id="message" name="message" class="form-control" placeholder="Ask us anything or mention any dietary/accessibility needs..."></textarea>
-    </div>
+                        <div class="form-group">
+                            <label for="message">Message or Special Requests</label>
+                            <textarea id="message" name="message" class="form-control" placeholder="Ask us anything or mention any dietary/accessibility needs..."></textarea>
+                        </div>
 
-    <button type="submit" id="submit-btn" class="btn-submit">
-        Send Message / Inquiry
-    </button>
-</form>
+                        <button type="submit" id="submit-btn" class="btn-submit">
+                            Send Message / Inquiry
+                        </button>
+                    </form>
                 </div>
             </div>
         </section>
@@ -832,17 +842,17 @@
                 </div>
                 <div class="footer-col">
                     <div class="footer-col">
-    <h4>Contact & Team</h4>
-    <div class="contact-info-list">
-        <p><i class="fa-solid fa-user-tie"></i> <strong>Admin:</strong> Jerick Allam Gough</p>
-        <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431718304" target="_blank">+504 3171-8304</a></p>
-        
-        <p><i class="fa-solid fa-user-tie"></i> <strong>Capt.:</strong> Yusef Allam Gough</p>
-        <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431907292" target="_blank">+504 3190-7292</a></p>
-        
-        <p><i class="fa-solid fa-envelope"></i> info@strollandsteamtours.com</p>
-    </div>
-</div>
+                        <h4>Contact & Team</h4>
+                        <div class="contact-info-list">
+                            <p><i class="fa-solid fa-user-tie"></i> <strong>Admin:</strong> Jerick Allam Gough</p>
+                            <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431718304" target="_blank">+504 3171-8304</a></p>
+                            
+                            <p><i class="fa-solid fa-user-tie"></i> <strong>Capt.:</strong> Yusef Allam Gough</p>
+                            <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431907292" target="_blank">+504 3190-7292</a></p>
+                            
+                            <p><i class="fa-solid fa-envelope"></i> info@strollandsteamtours.com</p>
+                        </div>
+                    </div>
                     <div class="social-links">
                         <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
                         <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
@@ -851,7 +861,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Stroll & Steam Tours. All rights reserved. Powered by Borden Design.</p>
+                <p>© 2026 Stroll & Steam Tours. All rights reserved. Powered by Borden Design.</p>
             </div>
         </div>
     </footer>
@@ -867,17 +877,26 @@
         });
     }
 
-    // Pricing Matrix
+    // Pricing Matrix (Tours 1 - 9)
     const pricingMatrix = {
-        '1': { name: 'Authentic East End & Mangrove Express', baseNoTrans: 45, baseWithTrans: 95 },
-        '2': { name: 'East End Snorkeling & Mangrove Adventure', baseNoTrans: 75, baseWithTrans: 125 },
-        '3': { name: 'Old Port Royal Tour / Nurse Shark Encounter', baseNoTrans: 100, baseWithTrans: 150 }
+        '1': { name: 'Authentic East End & Mangrove Express', baseNoTrans: 45, baseWithTrans: 95, fixedRate: false },
+        '2': { name: 'East End Snorkeling & Mangrove Adventure', baseNoTrans: 75, baseWithTrans: 125, fixedRate: false },
+        '3': { name: 'Old Port Royal Tour / Nurse Shark Encounter', baseNoTrans: 100, baseWithTrans: 150, fixedRate: false },
+        '4': { name: 'Stroll & Steam Beach Express', baseNoTrans: 40, baseWithTrans: 40, fixedRate: true },
+        '5': { name: 'Stroll & Steam West End Island Tour', baseNoTrans: 45, baseWithTrans: 45, fixedRate: true },
+        '6': { name: 'Stroll & Steam East End Island Tour', baseNoTrans: 75, baseWithTrans: 75, fixedRate: true },
+        '7': { name: 'Private Stroll & Steam Tours', isPrivateGroup: true },
+        '8': { name: 'Mangrove Express Full House – Signature Group Deal', baseNoTrans: 80, baseWithTrans: 120, fixedRate: false },
+        '9': { name: 'Stroll & Steam Nurse Shark Encounter', baseNoTrans: 115, baseWithTrans: 165, fixedRate: false }
     };
+
+    let selectedPrivateStops = '';
 
     function updateFormMode() {
         const form = document.getElementById('booking-form');
         const tourSelect = document.getElementById('tour-selection');
         const tourFields = document.getElementById('tour-specific-fields');
+        const transportGroup = document.getElementById('transport-group');
         const submitBtn = document.getElementById('submit-btn');
         const dateInput = document.getElementById('tour-date');
         const arrivalInput = document.getElementById('arrival-details');
@@ -906,6 +925,12 @@
             dateInput.required = true;
             arrivalInput.required = true;
 
+            const selectedTour = pricingMatrix[tourSelect.value];
+            // Hide transport radio toggle for fixed-rate & private car tours
+            if (transportGroup) {
+                transportGroup.style.display = (selectedTour.fixedRate || selectedTour.isPrivateGroup) ? 'none' : 'block';
+            }
+
             submitBtn.className = 'btn-submit btn-paypal';
 
             calculateTotal();
@@ -926,12 +951,44 @@
         const kidsCount = parseInt(document.getElementById('kids').value, 10) || 0;
 
         const selectedTour = pricingMatrix[tourId];
-        const adultRate = (transportVal === 'yes') ? selectedTour.baseWithTrans : selectedTour.baseNoTrans;
-        const kidRate = adultRate * 0.85; // 15% discount for kids
+        let adultRate = 0;
+        let adultsTotal = 0;
+        let kidsTotal = 0;
+        let grandTotal = 0;
 
-        const adultsTotal = adultsCount * adultRate;
-        const kidsTotal = kidsCount * kidRate;
-        const grandTotal = adultsTotal + kidsTotal;
+        const rateLabelEl = document.getElementById('summary-rate-label');
+        const adultsRowEl = document.getElementById('summary-adults-row');
+        const kidsRowEl = document.getElementById('summary-kids-row');
+        const stopsRowEl = document.getElementById('summary-stops-row');
+        const stopsTextEl = document.getElementById('summary-stops-text');
+
+        if (selectedTour.isPrivateGroup) {
+            const totalGuests = adultsCount + kidsCount;
+            grandTotal = (totalGuests <= 2) ? 120 : 240;
+            adultRate = grandTotal;
+            if (rateLabelEl) rateLabelEl.textContent = `Private Group Rate (${totalGuests} guest${totalGuests > 1 ? 's' : ''}):`;
+            if (adultsRowEl) adultsRowEl.style.display = 'none';
+            if (kidsRowEl) kidsRowEl.style.display = 'none';
+            if (stopsRowEl && stopsTextEl) {
+                if (selectedPrivateStops) {
+                    stopsRowEl.style.display = 'flex';
+                    stopsTextEl.textContent = selectedPrivateStops;
+                } else {
+                    stopsRowEl.style.display = 'none';
+                }
+            }
+        } else {
+            adultRate = (selectedTour.fixedRate || transportVal === 'yes') ? selectedTour.baseWithTrans : selectedTour.baseNoTrans;
+            const kidRate = adultRate * 0.85; // 15% discount for kids
+            adultsTotal = adultsCount * adultRate;
+            kidsTotal = kidsCount * kidRate;
+            grandTotal = adultsTotal + kidsTotal;
+
+            if (rateLabelEl) rateLabelEl.textContent = 'Tour Base Rate (per adult):';
+            if (adultsRowEl) adultsRowEl.style.display = 'flex';
+            if (kidsRowEl) kidsRowEl.style.display = 'flex';
+            if (stopsRowEl) stopsRowEl.style.display = 'none';
+        }
 
         // Payment type calculations (30% Down Deposit vs Full Payment)
         let amountDueNow = grandTotal;
@@ -964,7 +1021,9 @@
 
         // PayPal Hidden Fields Updates
         const dateVal = document.getElementById('tour-date').value || 'TBD';
-        const transText = (transportVal === 'yes') ? 'With Transport' : 'No Transport';
+        const transText = selectedTour.isPrivateGroup
+            ? (selectedPrivateStops ? `Stops: ${selectedPrivateStops}` : 'Private Car & Driver')
+            : (selectedTour.fixedRate ? 'Standard Package' : ((transportVal === 'yes') ? 'With Transport' : 'No Transport'));
         const paymentLabel = (paymentType === 'deposit') ? '30% Deposit' : 'Full Payment';
         
         const paypalAmount = document.getElementById('paypal-amount');
@@ -986,15 +1045,38 @@
     window.addEventListener('DOMContentLoaded', () => {
         const urlParams = new URLSearchParams(window.location.search);
         const tourParam = urlParams.get('tour');
+        const stopsParam = urlParams.get('stops');
         const tourSelect = document.getElementById('tour-selection');
+        const messageBox = document.getElementById('message');
+        const stopsHidden = document.getElementById('selected-stops-hidden');
         const form = document.getElementById('booking-form');
+
+        if (stopsParam) {
+            selectedPrivateStops = stopsParam;
+            if (stopsHidden) stopsHidden.value = stopsParam;
+            if (messageBox && !messageBox.value) {
+                messageBox.value = `Selected stops (pay directly at stops): ${stopsParam}`;
+            }
+        }
 
         if (tourParam) {
             const lowerParam = tourParam.toLowerCase();
-            if (lowerParam.includes('snorkeling')) {
-                tourSelect.value = '2';
-            } else if (lowerParam.includes('pigeon') || lowerParam.includes('shark') || lowerParam.includes('royal')) {
+            if (lowerParam.includes('full house')) {
+                tourSelect.value = '8';
+            } else if (lowerParam.includes('beach express')) {
+                tourSelect.value = '4';
+            } else if (lowerParam.includes('west end')) {
+                tourSelect.value = '5';
+            } else if (lowerParam.includes('east end island')) {
+                tourSelect.value = '6';
+            } else if (lowerParam.includes('private stroll')) {
+                tourSelect.value = '7';
+            } else if (lowerParam.includes('old port royal') || lowerParam.includes('pigeon')) {
                 tourSelect.value = '3';
+            } else if (lowerParam.includes('nurse shark')) {
+                tourSelect.value = '9';
+            } else if (lowerParam.includes('snorkeling')) {
+                tourSelect.value = '2';
             } else if (lowerParam.includes('east end') || lowerParam.includes('mangrove')) {
                 tourSelect.value = '1';
             } else {
