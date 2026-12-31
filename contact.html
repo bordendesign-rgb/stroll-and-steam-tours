@@ -1246,6 +1246,7 @@
                     await fetch(CALENDAR_SCRIPT_URL, {
                         method: 'POST',
                         mode: 'no-cors',
+                        keepalive: true,
                         body: calendarParams
                     });
                     bookedDatesCache.add(dateVal);
