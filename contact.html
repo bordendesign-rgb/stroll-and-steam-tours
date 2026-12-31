@@ -869,17 +869,15 @@
                     </ul>
                 </div>
                 <div class="footer-col">
-                    <div class="footer-col">
-                        <h4>Contact & Team</h4>
-                        <div class="contact-info-list">
-                            <p><i class="fa-solid fa-user-tie"></i> <strong>Admin:</strong> Jerick Allam Gough</p>
-                            <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431718304" target="_blank">+504 3171-8304</a></p>
-                            
-                            <p><i class="fa-solid fa-user-tie"></i> <strong>Capt.:</strong> Yusef Allam Gough</p>
-                            <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431907292" target="_blank">+504 3190-7292</a></p>
-                            
-                            <p><i class="fa-solid fa-envelope"></i> info@strollandsteamtours.com</p>
-                        </div>
+                    <h4>Contact & Team</h4>
+                    <div class="contact-info-list">
+                        <p><i class="fa-solid fa-user-tie"></i> <strong>Admin:</strong> Jerick Allam Gough</p>
+                        <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431718304" target="_blank">+504 3171-8304</a></p>
+                        
+                        <p><i class="fa-solid fa-user-tie"></i> <strong>Capt.:</strong> Yusef Allam Gough</p>
+                        <p><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/50431907292" target="_blank">+504 3190-7292</a></p>
+                        
+                        <p><i class="fa-solid fa-envelope"></i> info@strollandsteamtours.com</p>
                     </div>
                     <div class="social-links">
                         <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
@@ -939,34 +937,23 @@
         msgEl.textContent = '';
     }
 
-    function postCalendarLockViaIframe(payload) {
-        const iframeName = 'calendar_lock_frame';
-        let iframe = document.getElementById(iframeName);
-        if (!iframe) {
-            iframe = document.createElement('iframe');
-            iframe.id = iframeName;
-            iframe.name = iframeName;
-            iframe.style.display = 'none';
-            document.body.appendChild(iframe);
-        }
-
-        const tempForm = document.createElement('form');
-        tempForm.method = 'POST';
-        tempForm.action = CALENDAR_SCRIPT_URL;
-        tempForm.target = iframeName;
-        tempForm.style.display = 'none';
-
+    async function postCalendarLock(payload) {
+        const body = new URLSearchParams();
         Object.entries(payload).forEach(([key, value]) => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = key;
-            input.value = value == null ? '' : String(value);
-            tempForm.appendChild(input);
+            body.append(key, value == null ? '' : String(value));
         });
 
-        document.body.appendChild(tempForm);
-        tempForm.submit();
-        setTimeout(() => tempForm.remove(), 2000);
+        try {
+            const res = await fetch(CALENDAR_SCRIPT_URL, {
+                method: 'POST',
+                body: body,
+                keepalive: true
+            });
+            return await res.json();
+        } catch (err) {
+            console.error('Calendar lock error:', err);
+            return null;
+        }
     }
 
     async function loadBookedDates() {
@@ -1243,12 +1230,24 @@
                 }
 
                 const submitBtn = document.getElementById('submit-btn');
-                if (submitBtn) submitBtn.disabled = true;
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Locking date & opening PayPal...';
+                }
 
                 const formData = new FormData(form);
                 const selectedTour = pricingMatrix[tourSelect.value];
 
-                postCalendarLockViaIframe({
+                // 1. Capture form in Netlify (non-blocking)
+                fetch('/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(formData).toString(),
+                    keepalive: true
+                }).catch(err => console.error('Netlify capture error:', err));
+
+                // 2. WAIT for Apps Script doPost to lock the date on Google Calendar
+                await postCalendarLock({
                     tour_date: dateVal,
                     tour_name: selectedTour ? selectedTour.name : tourSelect.value,
                     tour_selection: tourSelect.value,
@@ -1264,13 +1263,7 @@
 
                 bookedDatesCache.add(dateVal);
 
-                fetch('/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams(formData).toString(),
-                    keepalive: true
-                }).catch(err => console.error('Netlify capture error:', err));
-
+                // 3. Redirect to PayPal
                 form.action = 'https://www.paypal.com/cgi-bin/webscr';
                 form.method = 'POST';
 
@@ -1294,9 +1287,7 @@
                     input.value = value;
                 }
 
-                setTimeout(() => {
-                    HTMLFormElement.prototype.submit.call(form);
-                }, 700);
+                HTMLFormElement.prototype.submit.call(form);
             });
         }
 
@@ -1319,6 +1310,6 @@
         updateFormMode();
         loadBookedDates();
     });
-</script>
+    </script>
 </body>
 </html>
