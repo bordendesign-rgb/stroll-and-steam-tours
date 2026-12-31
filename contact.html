@@ -388,6 +388,28 @@
             min-height: 110px;
         }
 
+        .availability-status {
+            margin-top: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .availability-status.available {
+            display: block;
+            color: #198754;
+        }
+
+        .availability-status.booked,
+        .availability-status.checking {
+            display: block;
+            color: #dc3545;
+        }
+
+        .availability-status.checking {
+            color: var(--text-light);
+        }
+
         .btn-submit {
             width: 100%;
             padding: 14px;
@@ -404,6 +426,11 @@
         .btn-submit:hover {
             background-color: var(--accent);
             color: var(--primary-dark);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
         }
 
         /* --- Map Section --- */
@@ -661,7 +688,7 @@
                     </div>
 
                     <!-- Combined Inquiry & PayPal Checkout Form -->
-                    <form id="booking-form" method="POST" data-netlify="true" name="contact-booking">
+                    <form id="booking-form" class="contact-form-card" method="POST" data-netlify="true" name="contact-booking">
                         <!-- PayPal Hidden Config Fields -->
                         <input type="hidden" name="item_name" id="paypal-item-name" value="Stroll & Steam Tour Booking">
                         <input type="hidden" name="amount" id="paypal-amount" value="0.00">
@@ -756,6 +783,7 @@
                                 <div class="form-group">
                                     <label for="tour-date">Tour / Arrival Date</label>
                                     <input type="date" id="tour-date" name="tour_date" class="form-control">
+                                    <p id="date-availability-msg" class="availability-status"></p>
                                 </div>
                             </div>
 
@@ -867,6 +895,8 @@
     </footer>
 
     <script>
+    const CALENDAR_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw3c7kLqkjhJkl-AcDBUllaz0APCTq4MJvkramOHHYueyYQsF4Anw5fc2hulliLFEF/exec';
+
     // Mobile Navigation Toggle
     const mobileToggle = document.getElementById('mobileMenuToggle');
     const mainNav = document.getElementById('mainNav');
@@ -891,6 +921,82 @@
     };
 
     let selectedPrivateStops = '';
+    let bookedDatesCache = new Set();
+    let isDateBooked = false;
+    let isCheckingDate = false;
+
+    function setAvailabilityMessage(state, text) {
+        const msgEl = document.getElementById('date-availability-msg');
+        if (!msgEl) return;
+        msgEl.className = `availability-status ${state}`;
+        msgEl.textContent = text;
+    }
+
+    function clearAvailabilityMessage() {
+        const msgEl = document.getElementById('date-availability-msg');
+        if (!msgEl) return;
+        msgEl.className = 'availability-status';
+        msgEl.textContent = '';
+    }
+
+    async function loadBookedDates() {
+        try {
+            const res = await fetch(CALENDAR_SCRIPT_URL);
+            const data = await res.json();
+            if (Array.isArray(data.bookedDates)) {
+                bookedDatesCache = new Set(data.bookedDates);
+                const dateVal = document.getElementById('tour-date')?.value;
+                if (dateVal) checkSelectedDate(dateVal);
+            }
+        } catch (err) {
+            console.error('Could not preload booked dates:', err);
+        }
+    }
+
+    async function checkSelectedDate(dateStr) {
+        const tourSelect = document.getElementById('tour-selection');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (!dateStr || tourSelect.value === 'general') {
+            isDateBooked = false;
+            isCheckingDate = false;
+            clearAvailabilityMessage();
+            if (submitBtn) submitBtn.disabled = false;
+            return;
+        }
+
+        if (bookedDatesCache.has(dateStr)) {
+            isDateBooked = true;
+            setAvailabilityMessage('booked', 'That date is already booked — please pick another date.');
+            if (submitBtn) submitBtn.disabled = true;
+            return;
+        }
+
+        isCheckingDate = true;
+        if (submitBtn) submitBtn.disabled = true;
+        setAvailabilityMessage('checking', 'Checking calendar availability...');
+
+        try {
+            const res = await fetch(`${CALENDAR_SCRIPT_URL}?date=${encodeURIComponent(dateStr)}`);
+            const data = await res.json();
+            if (data && data.available === false) {
+                bookedDatesCache.add(dateStr);
+                isDateBooked = true;
+                setAvailabilityMessage('booked', 'That date is already booked — please pick another date.');
+                if (submitBtn) submitBtn.disabled = true;
+            } else {
+                isDateBooked = false;
+                setAvailabilityMessage('available', 'Date is open on the calendar.');
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        } catch (err) {
+            isDateBooked = false;
+            clearAvailabilityMessage();
+            if (submitBtn) submitBtn.disabled = false;
+        } finally {
+            isCheckingDate = false;
+        }
+    }
 
     function updateFormMode() {
         const form = document.getElementById('booking-form');
@@ -909,7 +1015,10 @@
             
             dateInput.required = false;
             arrivalInput.required = false;
+            isDateBooked = false;
+            clearAvailabilityMessage();
 
+            submitBtn.disabled = false;
             submitBtn.className = 'btn-submit';
             submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Message / Inquiry';
             
@@ -934,6 +1043,11 @@
             submitBtn.className = 'btn-submit btn-paypal';
 
             calculateTotal();
+            if (dateInput.value) {
+                checkSelectedDate(dateInput.value);
+            } else {
+                submitBtn.disabled = false;
+            }
         }
     }
 
@@ -1050,6 +1164,7 @@
         const messageBox = document.getElementById('message');
         const stopsHidden = document.getElementById('selected-stops-hidden');
         const form = document.getElementById('booking-form');
+        const dateInput = document.getElementById('tour-date');
 
         if (stopsParam) {
             selectedPrivateStops = stopsParam;
@@ -1086,50 +1201,90 @@
             tourSelect.value = 'general';
         }
 
-        // Intercept form submission to handle both Netlify (general) and PayPal (tours) cleanly
+        // Intercept form submission to handle both Netlify (general) and Calendar Lock + PayPal (tours) cleanly
         if (form) {
-            form.addEventListener('submit', (e) => {
+            form.addEventListener('submit', async (e) => {
                 if (tourSelect.value === 'general') {
                     // General inquiry - posts cleanly to Netlify with zero PayPal baggage
                     form.action = '';
                     form.method = 'POST';
-                } else {
-                    // Tour booking - capture lead in Netlify first, then inject PayPal fields dynamically
-                    e.preventDefault();
-                    
-                    const formData = new FormData(form);
-                    fetch('/', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                        body: new URLSearchParams(formData).toString()
-                    }).catch(err => console.error('Netlify capture error:', err));
-
-                    // Dynamically create and append PayPal required fields so they never touch Netlify's build-time parser
-                    form.action = 'https://www.paypal.com/cgi-bin/webscr';
-                    form.method = 'POST';
-
-                    const paypalConfigs = {
-                        'cmd': '_xclick',
-                        'business': 'info@strollandsteamtours.com',
-                        'currency_code': 'USD',
-                        'no_shipping': '1',
-                        'return': 'https://strollandsteamtours.com/thank-you.html',
-                        'cancel_return': 'https://strollandsteamtours.com/contact.html?status=cancelled'
-                    };
-
-                    for (const [key, value] of Object.entries(paypalConfigs)) {
-                        let input = form.querySelector(`input[name="${key}"]`);
-                        if (!input) {
-                            input = document.createElement('input');
-                            input.type = 'hidden';
-                            input.name = key;
-                            form.appendChild(input);
-                        }
-                        input.value = value;
-                    }
-
-                    HTMLFormElement.prototype.submit.call(form);
+                    return;
                 }
+
+                e.preventDefault();
+
+                if (isCheckingDate) {
+                    return;
+                }
+
+                const dateVal = dateInput.value;
+                await checkSelectedDate(dateVal);
+                if (isDateBooked) {
+                    return;
+                }
+
+                const submitBtn = document.getElementById('submit-btn');
+                if (submitBtn) submitBtn.disabled = true;
+
+                const formData = new FormData(form);
+                const selectedTour = pricingMatrix[tourSelect.value];
+                const calendarParams = new URLSearchParams();
+                calendarParams.append('tour_date', dateVal);
+                calendarParams.append('tour_name', selectedTour ? selectedTour.name : tourSelect.value);
+                calendarParams.append('tour_selection', tourSelect.value);
+                calendarParams.append('fullname', formData.get('fullname') || '');
+                calendarParams.append('email', formData.get('email') || '');
+                calendarParams.append('phone', formData.get('phone') || '');
+                calendarParams.append('adults', formData.get('adults') || '1');
+                calendarParams.append('kids', formData.get('kids') || '0');
+                calendarParams.append('infants', formData.get('infants') || '0');
+                calendarParams.append('arrival_details', formData.get('arrival_details') || '');
+                calendarParams.append('message', formData.get('message') || '');
+
+                // Lock date on Google Calendar first
+                try {
+                    await fetch(CALENDAR_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        body: calendarParams
+                    });
+                    bookedDatesCache.add(dateVal);
+                } catch (calErr) {
+                    console.error('Calendar lock error:', calErr);
+                }
+
+                // Capture lead in Netlify
+                fetch('/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(formData).toString()
+                }).catch(err => console.error('Netlify capture error:', err));
+
+                // Dynamically create and append PayPal required fields so they never touch Netlify's build-time parser
+                form.action = 'https://www.paypal.com/cgi-bin/webscr';
+                form.method = 'POST';
+
+                const paypalConfigs = {
+                    'cmd': '_xclick',
+                    'business': 'info@strollandsteamtours.com',
+                    'currency_code': 'USD',
+                    'no_shipping': '1',
+                    'return': 'https://strollandsteamtours.com/thank-you.html',
+                    'cancel_return': 'https://strollandsteamtours.com/contact.html?status=cancelled'
+                };
+
+                for (const [key, value] of Object.entries(paypalConfigs)) {
+                    let input = form.querySelector(`input[name="${key}"]`);
+                    if (!input) {
+                        input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = key;
+                        form.appendChild(input);
+                    }
+                    input.value = value;
+                }
+
+                HTMLFormElement.prototype.submit.call(form);
             });
         }
 
@@ -1137,7 +1292,10 @@
         tourSelect.addEventListener('change', updateFormMode);
         document.getElementById('adults').addEventListener('change', calculateTotal);
         document.getElementById('kids').addEventListener('change', calculateTotal);
-        document.getElementById('tour-date').addEventListener('change', calculateTotal);
+        dateInput.addEventListener('change', () => {
+            calculateTotal();
+            checkSelectedDate(dateInput.value);
+        });
         
         document.querySelectorAll('input[name="transport_option"]').forEach(radio => {
             radio.addEventListener('change', calculateTotal);
@@ -1147,8 +1305,9 @@
             radio.addEventListener('change', calculateTotal);
         });
 
-        // Run initial mode check
+        // Run initial mode check and preload booked dates
         updateFormMode();
+        loadBookedDates();
     });
 </script>
 </body>
