@@ -810,7 +810,6 @@
     <script>
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxBxXVfASO-YKp5a2RG6qPkqMknl5WqhgXGgPDmHFGqWRJdgMQ2ZHcnDh7ZoQfBbhV5_A/exec';
 
-        // Mobile Nav Toggle
         const mobileToggle = document.getElementById('mobileMenuToggle');
         const mainNav = document.getElementById('mainNav');
 
@@ -820,49 +819,19 @@
             });
         }
 
-        // File upload label preview & compression lock
         let compressedPhotoBase64 = '';
-        let photoCompressPromise = Promise.resolve();
         const avatarInput = document.getElementById('avatar');
         const fileLabel = document.getElementById('file-upload-label');
         const reviewForm = document.getElementById('review-form');
         const submitBtn = document.getElementById('review-submit-btn');
         const statusMsg = document.getElementById('review-status-msg');
 
-        if (avatarInput) {
-            avatarInput.addEventListener('change', function () {
-                const file = this.files && this.files[0];
-                if (!file) {
-                    compressedPhotoBase64 = '';
-                    photoCompressPromise = Promise.resolve();
-                    fileLabel.textContent = 'Click or drag your photo here';
-                    return;
-                }
-
-                if (submitBtn) {
-                    submitBtn.disabled = true;
-                    submitBtn.textContent = 'Preparing photo...';
-                }
-
-                fileLabel.innerHTML = `<i class="fa-solid fa-check" style="color: #28a745; display: inline; margin: 0 4px 0 0; font-size: 0.9rem;"></i> <strong>${escapeHtml(file.name)}</strong>`;
-
-                photoCompressPromise = compressImage(file, 900, 0.72)
-                    .then(dataUrl => {
-                        compressedPhotoBase64 = dataUrl;
-                    })
-                    .catch(() => {
-                        compressedPhotoBase64 = '';
-                    })
-                    .finally(() => {
-                        if (submitBtn) {
-                            submitBtn.disabled = false;
-                            submitBtn.textContent = 'Publish Review';
-                        }
-                    });
-            });
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
         }
 
-        // Resize & compress uploaded photo cleanly
         function compressImage(file, maxSize, quality) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -895,10 +864,25 @@
             });
         }
 
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str || '';
-            return div.innerHTML;
+        if (avatarInput && fileLabel) {
+            avatarInput.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (!file) {
+                    compressedPhotoBase64 = '';
+                    fileLabel.textContent = 'Click or drag your photo here';
+                    return;
+                }
+
+                fileLabel.innerHTML = `<i class="fa-solid fa-check" style="color: #28a745; display: inline; margin: 0 4px 0 0; font-size: 0.9rem;"></i> <strong>${escapeHtml(file.name)}</strong>`;
+
+                compressImage(file, 600, 0.65)
+                    .then(dataUrl => {
+                        compressedPhotoBase64 = dataUrl;
+                    })
+                    .catch(() => {
+                        compressedPhotoBase64 = '';
+                    });
+            });
         }
 
         function renderStars(count) {
@@ -914,7 +898,7 @@
 
         function createReviewCard(review) {
             const article = document.createElement('article');
-            const hasPhoto = review.photoUrl && review.photoUrl.trim() !== '';
+            const hasPhoto = review.photoUrl && String(review.photoUrl).trim() !== '';
             article.className = hasPhoto ? 'review-card' : 'review-card no-photo';
 
             const photoHtml = hasPhoto
@@ -937,7 +921,6 @@
             return article;
         }
 
-        // Load live reviews from Google Sheet on page load
         function loadReviews() {
             const container = document.getElementById('dynamic-reviews-container');
             if (!container) return;
@@ -947,25 +930,23 @@
                 .then(reviews => {
                     container.innerHTML = '';
                     if (Array.isArray(reviews)) {
-                        reviews.forEach(review => {
-                            container.appendChild(createReviewCard(review));
-                        });
+                        reviews.forEach(review => container.appendChild(createReviewCard(review)));
                     }
                 })
                 .catch(err => console.error('Could not load reviews:', err));
         }
 
-        // Handle new review submission
         if (reviewForm) {
             reviewForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Publishing...';
-                statusMsg.className = 'review-status-msg';
-                statusMsg.textContent = '';
-
-                // Ensure mobile photo compression finishes before sending
-                await photoCompressPromise;
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Publishing...';
+                }
+                if (statusMsg) {
+                    statusMsg.className = 'review-status-msg';
+                    statusMsg.textContent = '';
+                }
 
                 const ratingInput = reviewForm.querySelector('input[name="rating"]:checked');
                 const payload = {
@@ -984,7 +965,6 @@
                         body: JSON.stringify(payload)
                     });
 
-                    // Show the newly submitted review immediately at the top
                     const container = document.getElementById('dynamic-reviews-container');
                     if (container) {
                         container.prepend(createReviewCard({
@@ -996,18 +976,23 @@
                         }));
                     }
 
-                    statusMsg.className = 'review-status-msg success';
-                    statusMsg.textContent = 'Thank you! Your review has been published.';
+                    if (statusMsg) {
+                        statusMsg.className = 'review-status-msg success';
+                        statusMsg.textContent = 'Thank you! Your review has been published.';
+                    }
                     reviewForm.reset();
                     compressedPhotoBase64 = '';
-                    photoCompressPromise = Promise.resolve();
-                    fileLabel.textContent = 'Click or drag your photo here';
+                    if (fileLabel) fileLabel.textContent = 'Click or drag your photo here';
                 } catch (err) {
-                    statusMsg.className = 'review-status-msg error';
-                    statusMsg.textContent = 'Something went wrong. Please try again.';
+                    if (statusMsg) {
+                        statusMsg.className = 'review-status-msg error';
+                        statusMsg.textContent = 'Something went wrong. Please try again.';
+                    }
                 } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Publish Review';
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Publish Review';
+                    }
                 }
             });
         }
