@@ -944,15 +944,16 @@
         });
 
         try {
-            const res = await fetch(CALENDAR_SCRIPT_URL, {
+            await fetch(CALENDAR_SCRIPT_URL, {
                 method: 'POST',
+                mode: 'no-cors',
                 body: body,
                 keepalive: true
             });
-            return await res.json();
+            return true;
         } catch (err) {
             console.error('Calendar lock error:', err);
-            return null;
+            return false;
         }
     }
 
@@ -1237,16 +1238,17 @@
 
                 const formData = new FormData(form);
                 const selectedTour = pricingMatrix[tourSelect.value];
+                const encodedBody = new URLSearchParams(formData).toString();
 
                 // 1. Capture form in Netlify (non-blocking)
                 fetch('/', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams(formData).toString(),
+                    body: encodedBody,
                     keepalive: true
                 }).catch(err => console.error('Netlify capture error:', err));
 
-                // 2. WAIT for Apps Script doPost to lock the date on Google Calendar
+                // 2. Lock date on Google Calendar (no-cors opaque POST so CORS cannot kill it)
                 await postCalendarLock({
                     tour_date: dateVal,
                     tour_name: selectedTour ? selectedTour.name : tourSelect.value,
